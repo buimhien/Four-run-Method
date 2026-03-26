@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Single-Plane Rotor Balancing — Four-Run Method</title>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400;1,600&family=JetBrains+Mono:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy:    #102a4c;
+  --navy2:   #1a3d6e;
+  --navy3:   #2452a0;
+  --sky:     #e8f1fb;
+  --sky2:    #d2e4f6;
+  --sky3:    #bbceeb;
+  --ivory:   #fafcff;
+  --card:    #ffffff;
+  --red:     #b91c1c;
+  --red2:    #dc2626;
+  --gold:    #b45309;
+  --gold2:   #d97706;
+  --teal:    #0f766e;
+  --teal2:   #0d9488;
+  --slate:   #334155;
+  --slate2:  #475569;
+  --slate3:  #64748b;
+  --muted:   #94a3b8;
+  --border:  #cbd5e1;
+  --border2: #e2e8f0;
+  --text:    #0f172a;
+  --mono:  'JetBrains Mono', 'Fira Mono', monospace;
+  --serif: 'Crimson Pro', 'Georgia', serif;
+  --cond:  'Barlow Condensed', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { height: 100%; }
+body {
+  min-height: 100vh; height: 100vh;
+  display: flex; flex-direction: column;
+  background: var(--sky);
+  color: var(--text);
+  font-family: var(--serif);
+  font-size: 13px;
+  overflow: hidden;
+}
+
+header {
+  flex-shrink: 0;
+  background: var(--navy);
+  border-bottom: 3px solid var(--gold2);
+  padding: 0;
+  display: flex;
+  align-items: stretch;
+}
+.hdr-accent {
+  width: 5px;
+  background: linear-gradient(180deg, var(--gold2) 0%, var(--red2) 100%);
+  flex-shrink: 0;
+}
+.hdr-body {
+  flex: 1;
+  padding: 7px 14px 6px;
+}
+.hdr-title {
+  font-family: var(--cond);
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  color: #ffffff;
+  line-height: 1.2;
+}
+.hdr-subtitle {
+  font-family: var(--mono);
+  font-size: .62rem;
+  color: #93b4d8;
+  letter-spacing: .10em;
+  margin-top: 2px;
+}
+.hdr-meta {
+  display: flex; align-items: center; gap: 10px;
+  padding: 0 14px;
+}
+.hdr-badge {
+  font-family: var(--mono); font-size: .62rem;
+  color: #5eead4; border: 1px solid rgba(94,234,212,.4);
+  border-radius: 3px; padding: 2px 7px; letter-spacing: .08em;
+  background: rgba(94,234,212,.08);
+}
+
+.workspace {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 280px minmax(220px, 0.75fr) minmax(440px, 2.2fr);
+  gap: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.col {
+  display: flex; flex-direction: column;
+  background: var(--card);
+  border-right: 1px solid var(--border);
+  min-height: 0;
+}
+.col:last-child { border-right: none; }
+
+.col-head {
+  flex-shrink: 0;
+  display: flex; align-items: center; gap: 7px;
+  background: var(--ivory);
+  border-bottom: 1px solid var(--border);
+  padding: 5px 10px;
+}
+.col-marker {
+  width: 4px; height: 16px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+.col-title {
+  font-family: var(--cond);
+  font-size: .86rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  color: var(--navy);
+}
+.col-tag {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: .58rem;
+  color: var(--muted);
+  letter-spacing: .08em;
+}
+
+.col-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 9px 10px;
+  font-size: .84rem;
+}
+
+/* Input fields */
+.sec {
+  font-family: var(--mono);
+  font-size: .68rem;
+  font-weight: 600;
+  color: var(--slate2);
+  margin: 8px 0 5px;
+  letter-spacing: .05em;
+}
+.field {
+  margin-bottom: 7px;
+}
+.flbl {
+  font-family: var(--mono);
+  font-size: .72rem;
+  color: var(--slate3);
+  margin-bottom: 2px;
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+}
+.fsym {
+  font-weight: 600;
+  color: var(--navy);
+}
+.funit {
+  color: var(--muted);
+  font-size: .68rem;
+  margin-left: auto;
+}
+.field input, .field select {
+  width: 100%;
+  padding: 5px 7px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  font-family: var(--mono);
+  font-size: .80rem;
+  color: var(--text);
+  background: white;
+  transition: border-color 0.15s;
+}
+.field input:focus {
+  outline: none;
+  border-color: var(--teal);
+  box-shadow: 0 0 0 2px rgba(15,118,110,0.1);
+}
+.field input[readonly] {
+  background: #f8fafc;
+  color: var(--slate2);
+}
+
+.dir-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  margin-bottom: 4px;
+}
+.dir-btn {
+  padding: 5px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: white;
+  font-family: var(--mono);
+  font-size: .76rem;
+  color: var(--slate2);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.dir-btn.active {
+  background: var(--teal);
+  color: white;
+  border-color: var(--teal);
+  font-weight: 600;
+}
+.dir-btn:hover:not(.active) {
+  background: var(--sky);
+}
+.dir-note {
+  font-family: var(--mono);
+  font-size: .64rem;
+  color: var(--muted);
+  text-align: center;
+  padding: 3px;
+}
+
+.divider { height: 1px; background: var(--border2); margin: 7px 0; }
+
+.calc-btn {
+  width: 100%; padding: 7px;
+  background: var(--navy); border: 1px solid var(--navy2);
+  border-radius: 4px; color: #fff;
+  font-family: var(--cond); font-size: .84rem; font-weight: 700;
+  letter-spacing: .08em; cursor: pointer; transition: all .15s; margin-top: 4px;
+}
+.calc-btn:hover { background: var(--navy2); transform: translateY(-1px); }
+.calc-btn:active { transform: scale(.99); }
+.calc-btn.report { background: var(--gold); border-color: var(--gold); }
+.calc-btn.report:hover { background: var(--gold2); }
+
+/* Result hero */
+.res-hero {
+  background: linear-gradient(135deg, #fff7ed, #fffbeb);
+  border: 1px solid #fcd34d; border-left: 3px solid var(--gold2);
+  border-radius: 5px; padding: 9px 10px; margin-bottom: 7px;
+}
+.res-hero-label {
+  font-family: var(--mono); font-size: .64rem; font-weight: 600;
+  color: var(--gold); letter-spacing: .10em; text-transform: uppercase;
+  margin-bottom: 5px;
+}
+.res-row { display: flex; align-items: baseline; gap: 4px; margin-bottom: 3px; }
+.rk { font-family: var(--mono); font-size: .70rem; color: var(--slate3); min-width: 32px; }
+.rv { font-family: var(--mono); font-size: 1.5rem; font-weight: 600; color: var(--red); line-height: 1; }
+.ru { font-family: var(--mono); font-size: .66rem; color: var(--muted); }
+.rv.teal { color: var(--teal); }
+
+.alert {
+  border-radius: 4px; padding: 6px 8px; margin-bottom: 6px;
+  font-family: var(--serif); font-size: .82rem; line-height: 1.5;
+}
+.alert.warn {
+  background: #fffbeb; border: 1px solid #fcd34d; border-left: 3px solid var(--gold2);
+  color: #78350f;
+}
+.alert.err {
+  background: #fef2f2; border: 1px solid #fca5a5; border-left: 3px solid var(--red2);
+  color: #7f1d1d;
+}
+.alert strong { display: block; font-family: var(--mono); font-size: .72rem; font-weight: 600; margin-bottom: 2px; }
+.placeholder {
+  text-align: center; padding: 18px 10px;
+  color: var(--muted); font-family: var(--serif); font-style: italic; font-size: .82rem;
+}
+
+/* Graphical panel */
+.gfx-wrap {
+  flex: 1; display: flex; flex-direction: column; padding: 7px; gap: 5px; min-height: 0;
+}
+.results-strip {
+  display: grid; grid-template-columns: repeat(3,1fr); gap: 4px; flex-shrink: 0;
+}
+.res-card {
+  background: var(--card); border: 1px solid var(--border2); border-radius: 4px;
+  padding: 5px 7px;
+}
+.rc-lbl {
+  font-family: var(--mono); font-size: .62rem; font-weight: 600; color: var(--muted);
+  letter-spacing: .08em; text-transform: uppercase; margin-bottom: 2px;
+}
+.rc-val { font-family: var(--mono); font-size: 1.1rem; font-weight: 600; color: var(--teal); }
+.rc-unit { font-family: var(--mono); font-size: .65rem; color: var(--muted); margin-left: 2px; }
+
+.canvas-wrap { flex: 1; position: relative; min-height: 0; display: flex; }
+#cvs {
+  flex: 1; display: block; width: 100%;
+  border-radius: 5px; border: 1px solid var(--sky3); background: #f4f8ff;
+  cursor: crosshair;
+}
+
+.legend-row {
+  display: flex; flex-wrap: wrap; gap: 3px 8px; flex-shrink: 0; align-items: center;
+}
+.leg {
+  display: flex; align-items: center; gap: 3px;
+  font-family: var(--mono); font-size: .65rem; color: var(--slate3);
+}
+.leg-dot { width: 8px; height: 8px; border-radius: 50%; border: 2px solid; flex-shrink: 0; }
+
+#cvs-tooltip {
+  position: absolute; background: rgba(240,246,255,.96);
+  border: 1px solid rgba(30,80,160,.35); border-radius: 3px;
+  padding: 4px 7px; font-family: var(--mono); font-size: .70rem;
+  color: #1e3a5f; pointer-events: none; display: none; z-index: 30; white-space: nowrap;
+}
+
+/* Comparison section */
+.cmp-section {
+  flex-shrink: 0; background: var(--card);
+  border: 1px solid var(--border2); border-radius: 5px;
+  overflow: hidden;
+}
+.cmp-head {
+  background: var(--navy); padding: 4px 9px;
+  display: flex; align-items: center; gap: 5px;
+}
+.cmp-head-title {
+  font-family: var(--cond); font-size: .82rem; font-weight: 700;
+  color: #c9def5; letter-spacing: .08em;
+}
+.cmp-badge {
+  margin-left: auto; font-family: var(--mono); font-size: .60rem;
+  padding: 2px 6px; border-radius: 3px;
+}
+.cmp-badge.good { background: rgba(13,148,136,.2); color: #5eead4; border: 1px solid rgba(13,148,136,.4); }
+.cmp-badge.bad  { background: rgba(185,28,28,.2);  color: #fca5a5;  border: 1px solid rgba(185,28,28,.4); }
+
+.cmp-table {
+  width: 100%; border-collapse: collapse;
+  font-family: var(--mono); font-size: .72rem;
+}
+.cmp-table th {
+  background: var(--navy); color: #c9def5;
+  font-weight: 600; letter-spacing: .06em; font-size: .65rem;
+  padding: 5px 7px; text-align: left; border: none;
+}
+.cmp-table td {
+  padding: 5px 7px; border-bottom: 1px solid var(--border2);
+  color: var(--text3); vertical-align: middle;
+}
+.cmp-table tr:last-child td { border-bottom: none; }
+.cmp-table tr:hover td { background: var(--sky); }
+.val-a { color: var(--gold); font-weight: 600; }
+.val-g { color: var(--teal); font-weight: 600; }
+.val-d { font-size: .60rem; }
+.agree { color: var(--teal); font-weight: 700; }
+.disagree { color: var(--red2); font-weight: 700; }
+
+footer {
+  flex-shrink: 0; background: var(--navy);
+  border-top: 1px solid rgba(255,255,255,.08);
+  padding: 3px 14px;
+  display: flex; align-items: center; gap: 7px;
+}
+.ft-main {
+  font-family: var(--mono); font-size: .62rem; color: #4a6d96; letter-spacing: .03em;
+}
+.ft-main span { color: #7ea8cc; }
+
+/* Modal */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(15,23,42,0.85);
+  z-index: 9999;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow-y: auto;
+}
+.modal-overlay.active { display: flex; }
+
+.modal-content {
+  background: white;
+  border-radius: 8px;
+  max-width: 750px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+  margin: auto;
+}
+
+.modal-header {
+  background: var(--navy);
+  color: white;
+  padding: 16px 20px;
+  border-bottom: 3px solid var(--gold2);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.modal-title {
+  font-family: var(--cond);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+}
+.modal-close {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 1.5rem;
+  cursor: pointer;
+  padding: 0;
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  transition: background 0.2s;
+}
+.modal-close:hover {
+  background: rgba(255,255,255,0.15);
+}
+
+.modal-body {
+  padding: 18px;
+}
+
+.report-section {
+  margin-bottom: 16px;
+  page-break-inside: avoid;
+}
+
+/* Responsive */
+@media (max-width: 1400px) {
+  .workspace {
+    grid-template-columns: 260px minmax(200px, 0.75fr) minmax(420px, 2.2fr);
+  }
+}
+
+@media (max-width: 1200px) {
+  body { height: auto; overflow-y: auto; }
+  .workspace {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto;
+    height: auto;
+    overflow: visible;
+  }
+  .col { border-right: none; border-bottom: 1px solid var(--border); min-height: 350px; }
+  .col:last-child { border-bottom: none; }
+}
+
+@media (max-width: 768px) {
+  .hdr-title { font-size: .98rem; }
+  .hdr-subtitle { font-size: .56rem; }
+  body { font-size: 12px; }
+  .results-strip { grid-template-columns: 1fr; }
+}
+
+/* Print */
+@media print {
+  body { background: white; height: auto; overflow: visible; }
+  .workspace, footer { display: none !important; }
+  .modal-overlay { position: static !important; display: block !important; background: white !important; }
+  .modal-content { box-shadow: none !important; max-width: 100% !important; max-height: none !important; }
+  .no-print { display: none !important; }
+  .report-section { page-break-inside: avoid; }
+  @page { margin: 0.5in; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hdr-accent"></div>
+  <div class="hdr-body">
+    <div class="hdr-title">SINGLE-PLANE ROTOR BALANCING — ANALYTICAL &amp; GRAPHICAL SOLUTION</div>
+    <div class="hdr-subtitle">FOUR-RUN METHOD WITHOUT PHASE MEASUREMENT — COMPUTATIONAL VERIFICATION TOOL</div>
+  </div>
+  <div class="hdr-meta">
+    <div class="hdr-badge">v1.0</div>
+  </div>
+</header>
+
+<div class="workspace">
+
+  <!-- COL 1: INPUT -->
+  <div class="col">
+    <div class="col-head">
+      <div class="col-marker" style="background:var(--navy3)"></div>
+      <span class="col-title">MEASUREMENT INPUT</span>
+      <span class="col-tag">PARAMS</span>
+    </div>
+    <div class="col-body">
+
+      <div class="sec">▸ Equipment Information</div>
+      <div class="field">
+        <div class="flbl">Equipment</div>
+        <input type="text" id="eqName" value="Cassava Shredder">
+      </div>
+      <div class="field">
+        <div class="flbl">Mass <span class="funit">kg</span></div>
+        <input type="number" id="rotorMass" value="1200" step="10">
+      </div>
+      <div class="field">
+        <div class="flbl">Diameter <span class="funit">mm</span></div>
+        <input type="number" id="rotorDiameter" value="800" step="10">
+      </div>
+      <div class="field">
+        <div class="flbl">Speed <span class="funit">rpm</span></div>
+        <input type="number" id="speed" value="1050" step="10">
+      </div>
+      <div class="field">
+        <div class="flbl">Foundation</div>
+        <input type="text" id="foundation" value="Rigid" readonly>
+      </div>
+
+      <div class="divider"></div>
+      <div class="sec">▸ Baseline + Trial Mass</div>
+      <div class="field">
+        <div class="flbl"><span class="fsym">A₀</span> Initial <span class="funit">mm/s</span></div>
+        <input type="number" id="v0" value="6.8" step="0.01">
+      </div>
+      <div class="field">
+        <div class="flbl"><span class="fsym">mₜ</span> Trial <span class="funit">g</span></div>
+        <input type="number" id="mt" value="2.5" step="0.01">
+      </div>
+
+      <div class="divider"></div>
+      <div class="sec">▸ Direction</div>
+      <div class="field">
+        <div class="dir-row">
+          <button class="dir-btn active" id="btnCCW" onclick="setDir('CCW')">↺ CCW</button>
+          <button class="dir-btn" id="btnCW" onclick="setDir('CW')">↻ CW</button>
+        </div>
+        <div class="dir-note" id="dirNote">0° → 120° → 240° CCW</div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="sec">▸ Three Trial Runs</div>
+      <div class="field">
+        <div class="flbl"><span class="fsym">A₁</span> at 0° <span class="funit">mm/s</span></div>
+        <input type="number" id="v1" value="8.7" step="0.01">
+      </div>
+      <div class="field">
+        <div class="flbl"><span class="fsym">A₂</span> at 120° <span class="funit">mm/s</span></div>
+        <input type="number" id="v2" value="9.6" step="0.01">
+      </div>
+      <div class="field">
+        <div class="flbl"><span class="fsym">A₃</span> at 240° <span class="funit">mm/s</span></div>
+        <input type="number" id="v3" value="3.2" step="0.01">
+      </div>
+
+      <div class="divider"></div>
+      <div class="sec">▸ After Balancing</div>
+      <div class="field">
+        <div class="flbl"><span class="fsym">A<sub>final</sub></span> Measured <span class="funit">mm/s</span></div>
+        <input type="number" id="vFinal" value="0.26" step="0.01" placeholder="After correction">
+      </div>
+
+      <div id="inp-warns"></div>
+
+      <button class="calc-btn" onclick="compute()">▶ COMPUTE</button>
+      <button class="calc-btn report" onclick="generateReport()">📋 REPORT</button>
+
+    </div>
+  </div>
+
+  <!-- COL 2: ANALYTICAL -->
+  <div class="col">
+    <div class="col-head">
+      <div class="col-marker" style="background:var(--gold2)"></div>
+      <span class="col-title">ANALYTICAL</span>
+      <span class="col-tag">SOLUTION</span>
+    </div>
+    <div class="col-body" id="analBody">
+      <div class="placeholder">Enter data and<br><strong>COMPUTE</strong></div>
+    </div>
+  </div>
+
+  <!-- COL 3: GRAPHICAL -->
+  <div class="col" style="background:var(--ivory)">
+    <div class="col-head">
+      <div class="col-marker" style="background:var(--teal2)"></div>
+      <span class="col-title">GRAPHICAL</span>
+      <span class="col-tag">DIAGRAM</span>
+    </div>
+    <div class="gfx-wrap">
+
+      <div class="results-strip" id="gfxCards" style="display:none">
+        <div class="res-card">
+          <div class="rc-lbl">Mass mₒ</div>
+          <span class="rc-val" id="gc-m">—</span><span class="rc-unit">g</span>
+        </div>
+        <div class="res-card">
+          <div class="rc-lbl">Angle θ</div>
+          <span class="rc-val" id="gc-a">—</span><span class="rc-unit" id="gc-au">°</span>
+        </div>
+        <div class="res-card">
+          <div class="rc-lbl">Effect T</div>
+          <span class="rc-val" id="gc-t">—</span><span class="rc-unit">mm/s</span>
+        </div>
+      </div>
+
+      <div id="gfxWarns"></div>
+
+      <div class="canvas-wrap">
+        <canvas id="cvs"></canvas>
+        <div id="cvs-tooltip"></div>
+      </div>
+
+      <div class="legend-row">
+        <div class="leg"><div class="leg-dot" style="border-color:#2563eb"></div>A₀</div>
+        <div class="leg"><div class="leg-dot" style="border-color:#dc2626"></div>A₁</div>
+        <div class="leg"><div class="leg-dot" style="border-color:#16a34a"></div>A₂</div>
+        <div class="leg"><div class="leg-dot" style="border-color:#ea580c"></div>A₃</div>
+        <div class="leg"><div class="leg-dot" style="border-color:#92400e;background:rgba(146,64,14,.2)"></div>P</div>
+      </div>
+
+      <div class="cmp-section" id="cmpSection" style="display:none">
+        <div class="cmp-head">
+          <span class="cmp-head-title">COMPARISON</span>
+          <div class="cmp-badge good" id="cmpBadge">...</div>
+        </div>
+        <table class="cmp-table">
+          <thead>
+            <tr>
+              <th>Parameter</th>
+              <th>Analytical</th>
+              <th>Graphical</th>
+              <th>|Δ|</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="cmpBody"></tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="reportModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <div class="modal-title">ROTOR BALANCING REPORT</div>
+      <button class="modal-close no-print" onclick="closeReport()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;gap:9px;margin-bottom:16px;" class="no-print">
+        <button class="calc-btn" onclick="window.print()" style="flex:1;background:var(--teal);border-color:var(--teal);">PRINT / PDF</button>
+        <button class="calc-btn" onclick="closeReport()" style="flex:1;background:var(--slate);border-color:var(--slate);">CLOSE</button>
+      </div>
+      <div id="reportContent"></div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="ft-main">
+    Copyright © <span>Dr. BUI Minh-Hien</span> | <span>University of Science and Technology — The University of Danang, Vietnam</span>
+  </div>
+</footer>
+
+<script>
+const DEG = Math.PI/180, R2D = 180/Math.PI;
+const fmt = (x,d=3) => Number.isFinite(x) ? x.toFixed(d) : '—';
+const mod360 = x => ((x % 360) + 360) % 360;
+
+let DIR = 'CCW';
+function setDir(d) {
+  DIR = d;
+  document.getElementById('btnCCW').classList.toggle('active', d==='CCW');
+  document.getElementById('btnCW').classList.toggle('active', d==='CW');
+  document.getElementById('dirNote').textContent = 
+    d==='CCW' ? '0° → 120° → 240° CCW' : '0° → 120° → 240° CW';
+}
+
+function trialRad(i, dir) {
+  const a = i * 120;
+  return (dir === 'CCW' ? a : -a) * DEG;
+}
+function toDisp(mathDeg, dir) {
+  return dir === 'CCW' ? mod360(mathDeg) : mod360(-mathDeg);
+}
+
+let STATE = null;
+
+function analyticalSolve(A0, mt, A1, A2, A3, dir) {
+  const T2_sum = (A1*A1 + A2*A2 + A3*A3 - 3*A0*A0) / 3;
+  if (T2_sum <= 0) return {ok: false, T2: T2_sum};
+  const T_sum = Math.sqrt(T2_sum);
+
+  const D1 = A1*A1 - A0*A0 - T2_sum;
+  const D2 = A2*A2 - A0*A0 - T2_sum;
+  const D3 = A3*A3 - A0*A0 - T2_sum;
+
+  const x = D1 / (2*A0);
+  let y = (D2 - D3) / (2*A0*Math.sqrt(3));
+  if (dir === 'CW') y = -y;
+
+  const T2_xy = x*x + y*y;
+  const T_xy = Math.sqrt(T2_xy);
+  if (T_xy < 1e-9) return {ok: false, T2: T2_sum};
+
+  const rho = T_sum / T_xy;
+  const φ_m = Math.atan2(y, x) * R2D;
+  const θ_m = φ_m + 180;
+  const θ_d = toDisp(θ_m, dir);
+  const mc = mt * A0 / T_xy;
+
+  const alphas = [0,120,240].map(a => (dir==='CCW' ? a : -a) * DEG);
+  let ssq = 0;
+  const backPred = alphas.map((a,i) => {
+    const Ameas = [A1,A2,A3][i];
+    const Apred = Math.sqrt(Math.max(0, A0*A0 + T_xy*T_xy + 2*A0*T_xy*Math.cos(φ_m*DEG - a)));
+    ssq += ((Apred-Ameas)/Ameas)**2;
+    return {pred:Apred, meas:Ameas};
+  });
+  const rmse_pct = Math.sqrt(ssq/3)*100;
+
+  return {ok:true, T_sum, T_xy, rho, φ_m, θ_m, θ_d, mc, backPred, rmse_pct};
+}
+
+function ccxPts(x1,y1,r1, x2,y2,r2) {
+  const dx=x2-x1, dy=y2-y1, d=Math.hypot(dx,dy), ε=1e-9;
+  if (d<ε || d>r1+r2+ε || d<Math.abs(r1-r2)-ε) return [];
+  const a=(r1*r1-r2*r2+d*d)/(2*d);
+  const h=Math.sqrt(Math.max(0, r1*r1-a*a));
+  const mx=x1+a*dx/d, my=y1+a*dy/d;
+  if (h<ε) return [{x:mx,y:my,h:0}];
+  return [
+    {x:mx+h*dy/d, y:my-h*dx/d, h},
+    {x:mx-h*dy/d, y:my+h*dx/d, h}
+  ];
+}
+
+function graphicalSolve(A0, mt, A1, A2, A3, dir) {
+  const cen = [0,1,2].map(i => ({
+    x: A0*Math.cos(trialRad(i,dir)),
+    y: A0*Math.sin(trialRad(i,dir))
+  }));
+  const rad = [A1, A2, A3];
+  const PAIRS = [[0,1,2],[1,2,0],[0,2,1]];
+  
+  const pairData = PAIRS.map(([i,j,k]) => {
+    const pts = ccxPts(cen[i].x,cen[i].y,rad[i], cen[j].x,cen[j].y,rad[j]);
+    const annotated = pts.map(p => {
+      const distK = Math.hypot(p.x-cen[k].x, p.y-cen[k].y);
+      return {...p, residual: Math.abs(distK - rad[k])};
+    });
+    return {i,j,k, pts: annotated};
+  });
+
+  const bestPerPair = pairData.map(pd => {
+    if (!pd.pts.length) return null;
+    return pd.pts.reduce((b,p) => p.residual < b.residual ? p : b);
+  });
+
+  const nPairsIntersect = pairData.filter(pd => pd.pts.length > 0).length;
+  const validBests = bestPerPair.filter(Boolean);
+  
+  let solPt, intersectCase;
+  if (!validBests.length) {
+    solPt = {x:0, y:0};
+    PAIRS.forEach(([i,j]) => {
+      const dx=cen[j].x-cen[i].x, dy=cen[j].y-cen[i].y, d=Math.hypot(dx,dy);
+      const a=(rad[i]*rad[i]-rad[j]*rad[j]+d*d)/(2*d);
+      solPt.x += cen[i].x+a*dx/d;
+      solPt.y += cen[i].y+a*dy/d;
+    });
+    solPt.x /= 3; solPt.y /= 3;
+    intersectCase = 'NO INTERSECTIONS';
+  } else {
+    solPt = {
+      x: validBests.reduce((s,p)=>s+p.x,0)/validBests.length,
+      y: validBests.reduce((s,p)=>s+p.y,0)/validBests.length
+    };
+    const maxSpread = Math.max(...validBests.map(p=>Math.hypot(p.x-solPt.x,p.y-solPt.y)));
+    intersectCase = `${nPairsIntersect}/3 PAIRS INTERSECT (spread=${fmt(maxSpread,3)} mm/s)`;
+  }
+
+  const T = Math.hypot(solPt.x, solPt.y);
+  if (T < 1e-9) return {ok:false, cen, rad, pairData, bestPerPair, nPairsIntersect};
+
+  const θ_m = Math.atan2(solPt.y, solPt.x) * R2D;
+  const θ_d = toDisp(θ_m, dir);
+  const mc = mt * A0 / T;
+
+  let qualityWarn = null;
+  if (nPairsIntersect === 0) {
+    qualityWarn = {cls:'err', title:'No Circle Intersections', msg:'Data inconsistent. Verify inputs.'};
+  } else if (nPairsIntersect === 1) {
+    qualityWarn = {cls:'err', title:'Only 1/3 Pairs Intersect', msg:'Poor data quality.'};
+  } else if (nPairsIntersect === 2) {
+    qualityWarn = {cls:'warn', title:'2/3 Pairs Intersect', msg:'One run may be inconsistent.'};
+  }
+
+  return {ok:true, T, θ_m, θ_d, mc, cen, rad, pairData, bestPerPair, solPt, nPairsIntersect, intersectCase, qualityWarn};
+}
+
+function validateInputs(A0, mt, A1, A2, A3) {
+  const w = [];
+  const T2 = (A1*A1+A2*A2+A3*A3 - 3*A0*A0)/3;
+  if (T2 <= 0) {
+    w.push({cls:'err', title:'T² ≤ 0', msg:'Invalid measurement set.'});
+  }
+  return w;
+}
+
+function mkAlert(w) {
+  return `<div class="alert ${w.cls}"><strong>${w.title}</strong>${w.msg}</div>`;
+}
+
+function compute() {
+  const A0 = parseFloat(document.getElementById('v0').value);
+  const mt = parseFloat(document.getElementById('mt').value);
+  const A1 = parseFloat(document.getElementById('v1').value);
+  const A2 = parseFloat(document.getElementById('v2').value);
+  const A3 = parseFloat(document.getElementById('v3').value);
+
+  if ([A0,mt,A1,A2,A3].some(v => isNaN(v)||v<=0)) {
+    document.getElementById('analBody').innerHTML =
+      '<div class="alert err"><strong>Invalid Input</strong>All must be positive.</div>';
+    return;
+  }
+
+  document.getElementById('inp-warns').innerHTML =
+    validateInputs(A0,mt,A1,A2,A3).map(mkAlert).join('');
+
+  const aRes = analyticalSolve(A0,mt,A1,A2,A3,DIR);
+  const gRes = graphicalSolve(A0,mt,A1,A2,A3,DIR);
+
+  STATE = {A0,mt,A1,A2,A3,aRes,gRes};
+
+  renderAnalytical(aRes);
+  renderGraphical(gRes, aRes);
+}
+
+function renderAnalytical(r) {
+  if (!r.ok) {
+    document.getElementById('analBody').innerHTML =
+      '<div class="alert err"><strong>T² ≤ 0</strong>Check inputs.</div>';
+    return;
+  }
+
+  const rhoOk = Math.abs(r.rho - 1.0) < 0.08;
+  const rhoWarn = !rhoOk ? `
+    <div class="alert warn">
+      <strong>ρ = ${fmt(r.rho,3)}</strong>
+      Data inconsistency detected.
+    </div>` : '';
+
+  document.getElementById('analBody').innerHTML = rhoWarn + `
+    <div class="res-hero">
+      <div class="res-hero-label">★ CORRECTION</div>
+      <div class="res-row"><span class="rk">mₒ</span><span class="rv">${fmt(r.mc,4)}</span><span class="ru">g</span></div>
+      <div class="res-row"><span class="rk">θ</span><span class="rv">${fmt(r.θ_d,2)}</span><span class="ru">°</span></div>
+      <div style="margin-top:6px;padding-top:6px;border-top:1px solid #fcd34d;">
+        <div style="font-family:var(--mono);font-size:.68rem;color:var(--slate3);margin-bottom:2px;">
+          T_xy = ${fmt(r.T_xy,4)} mm/s
+        </div>
+        <div style="font-family:var(--mono);font-size:.68rem;color:${rhoOk?'var(--teal)':'var(--red)'};margin-bottom:2px;">
+          ρ = ${fmt(r.rho,3)} ${rhoOk?'✓':'⚠'}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderGraphical(gR, aR) {
+  document.getElementById('gfxWarns').innerHTML =
+    gR.qualityWarn ? mkAlert(gR.qualityWarn) : '';
+
+  if (gR.ok) {
+    document.getElementById('gc-m').textContent = fmt(gR.mc,4);
+    document.getElementById('gc-a').textContent = fmt(gR.θ_d,3);
+    document.getElementById('gc-au').textContent = '°';
+    document.getElementById('gc-t').textContent = fmt(gR.T,5);
+    document.getElementById('gfxCards').style.display = 'grid';
+  }
+
+  renderComparison(aR, gR);
+  drawDiagram(gR);
+}
+
+function renderComparison(aR, gR) {
+  if (!aR.ok || !gR.ok) return;
+  document.getElementById('cmpSection').style.display = 'block';
+
+  const ΔT_abs = Math.abs(aR.T_xy - gR.T);
+  const ΔT_rel = ΔT_abs / aR.T_xy * 100;
+  const Δmc_abs = Math.abs(aR.mc - gR.mc);
+  const Δmc_rel = Δmc_abs / aR.mc * 100;
+  const Δθ_raw = Math.abs(mod360(aR.θ_d) - mod360(gR.θ_d));
+  const Δθ = Math.min(Δθ_raw, 360-Δθ_raw);
+
+  const TOL = 5.0;
+  const allAgree = ΔT_rel < TOL && Δmc_rel < TOL && Δθ < TOL;
+
+  const rows = [
+    {param: 'T', a: fmt(aR.T_xy,5), g: fmt(gR.T,5), dAbs: fmt(ΔT_abs,5), dRel: fmt(ΔT_rel,2)+'%', agree: ΔT_rel < TOL},
+    {param: 'mₒ', a: fmt(aR.mc,4), g: fmt(gR.mc,4), dAbs: fmt(Δmc_abs,4), dRel: fmt(Δmc_rel,2)+'%', agree: Δmc_rel < TOL},
+    {param: 'θ', a: fmt(aR.θ_d,3), g: fmt(gR.θ_d,3), dAbs: fmt(Δθ,3)+'°', dRel: '—', agree: Δθ < TOL}
+  ];
+
+  document.getElementById('cmpBody').innerHTML = rows.map(r => `
+    <tr>
+      <td><strong>${r.param}</strong></td>
+      <td class="val-a">${r.a}</td>
+      <td class="val-g">${r.g}</td>
+      <td class="val-d">${r.dAbs} <span style="color:var(--muted)">(${r.dRel})</span></td>
+      <td class="${r.agree?'agree':'disagree'}">${r.agree?'✓':'✗'}</td>
+    </tr>`).join('');
+
+  const badge = document.getElementById('cmpBadge');
+  badge.className = allAgree ? 'cmp-badge good' : 'cmp-badge bad';
+  badge.textContent = allAgree ? '✓' : '⚠';
+}
+
+/* CANVAS DRAWING */
+const C = {
+  bg:'#f4f8ff', grid:'#dce8f5', axis:'#8aafd0',
+  ref:'#2563eb', refFill:'rgba(37,99,235,0.05)',
+  c0:'#dc2626', c1:'#16a34a', c2:'#ea580c',
+  corr:'#92400e', corrFill:'rgba(146,64,14,0.10)',
+  text:'#1e3a5f', dimText:'#5a7a9a'
+};
+const CCOLS = [C.c0, C.c1, C.c2];
+
+function drawDiagram(gR) {
+  if (!STATE) return;
+  const {A0,A1,A2,A3} = STATE;
+  const cvs = document.getElementById('cvs');
+  const box = cvs.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  const W = box.width, H = box.height;
+  if (W < 20 || H < 20) return;
+  cvs.width = Math.round(W*dpr);
+  cvs.height = Math.round(H*dpr);
+  const ctx = cvs.getContext('2d');
+  ctx.scale(dpr, dpr);
+
+  const maxW = Math.max(A0,A1,A2,A3)*1.22 + A0*0.3;
+  const scl = Math.min(W,H)/2/maxW*0.78;
+  const ox=W/2, oy=H/2;
+  const tx=x=>ox+x*scl, ty=y=>oy-y*scl;
+
+  ctx.fillStyle = C.bg; ctx.fillRect(0,0,W,H);
+
+  // Grid
+  const gs = Math.pow(10, Math.floor(Math.log10(maxW/4)));
+  ctx.strokeStyle = C.grid; ctx.lineWidth = 0.6;
+  for (let v = -maxW; v <= maxW; v += gs) {
+    ctx.beginPath(); ctx.moveTo(tx(v),0); ctx.lineTo(tx(v),H); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0,ty(v)); ctx.lineTo(W,ty(v)); ctx.stroke();
+  }
+
+  // Axes
+  ctx.strokeStyle = C.axis; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(0,ty(0)); ctx.lineTo(W,ty(0)); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(tx(0),0); ctx.lineTo(tx(0),H); ctx.stroke();
+
+  // Labels
+  ctx.fillStyle = C.dimText; ctx.font = 'bold 12px JetBrains Mono,monospace'; 
+  ctx.textAlign='left'; ctx.fillText('+X →', W-48, ty(0)-6);
+  ctx.textAlign='center'; ctx.fillText('↑ +Y', tx(0)+24, 15);
+
+  // Scale bar
+  const sbL=gs*scl, sbX=12, sbY=H-14;
+  ctx.strokeStyle=C.axis; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(sbX,sbY); ctx.lineTo(sbX+sbL,sbY); ctx.stroke();
+  [sbX, sbX+sbL].forEach(x=>{ctx.beginPath();ctx.moveTo(x,sbY-3);ctx.lineTo(x,sbY+3);ctx.stroke();});
+  ctx.fillStyle=C.text; ctx.font='bold 10px JetBrains Mono,monospace'; ctx.textAlign='center';
+  ctx.fillText(`${gs<1?gs.toFixed(2):gs.toFixed(0)} mm/s`, sbX+sbL/2, sbY-6);
+
+  // Status
+  ctx.fillStyle=C.dimText; ctx.font='10px JetBrains Mono,monospace';
+  ctx.textAlign='right'; ctx.fillText(gR.intersectCase||'', W-7, H-5);
+
+  // Reference circle
+  ctx.strokeStyle = C.ref; ctx.lineWidth = 1.5; ctx.setLineDash([4,4]); ctx.globalAlpha=0.7;
+  ctx.beginPath(); ctx.arc(tx(0), ty(0), A0*scl, 0, Math.PI*2); ctx.stroke();
+  ctx.setLineDash([]); ctx.globalAlpha=1;
+
+  // Radial lines
+  [0,1,2].forEach(i=>{
+    const a = trialRad(i,DIR);
+    const L = A0*1.4;
+    ctx.strokeStyle=CCOLS[i]; ctx.lineWidth=0.7; ctx.setLineDash([4,4]); ctx.globalAlpha=0.6;
+    ctx.beginPath(); ctx.moveTo(tx(0),ty(0));
+    ctx.lineTo(tx(L*Math.cos(a)),ty(L*Math.sin(a))); ctx.stroke();
+    ctx.setLineDash([]); ctx.globalAlpha=1;
+    const ang=[0,120,240][i];
+    ctx.fillStyle=CCOLS[i]; ctx.font='bold 12px Barlow Condensed,sans-serif';
+    ctx.textAlign='center';
+    const lx=L*1.17*Math.cos(a), ly=L*1.17*Math.sin(a);
+    ctx.fillText(`α=${ang}°`, tx(lx), ty(ly)+4);
+  });
+
+  // Circles
+  gR.cen.forEach((c,i)=>{
+    ctx.strokeStyle = CCOLS[i]; ctx.lineWidth = 2.2; ctx.globalAlpha=0.90;
+    ctx.beginPath(); ctx.arc(tx(c.x), ty(c.y), gR.rad[i]*scl, 0, Math.PI*2); ctx.stroke();
+    ctx.globalAlpha=1;
+    ctx.fillStyle=CCOLS[i];
+    ctx.beginPath(); ctx.arc(tx(c.x), ty(c.y), 4.5, 0, Math.PI*2); ctx.fill();
+    ctx.font='bold 12px JetBrains Mono,monospace'; ctx.textAlign='center';
+    ctx.fillText(`O${i+1}`, tx(c.x), ty(c.y)-10);
+    ctx.globalAlpha=0.70; ctx.font='bold 10px JetBrains Mono,monospace';
+    const mid=trialRad(i,DIR)+Math.PI*0.18;
+    ctx.fillText(`r=${gR.rad[i].toFixed(2)}`, tx(c.x+gR.rad[i]*0.55*Math.cos(mid)), ty(c.y+gR.rad[i]*0.55*Math.sin(mid)));
+    ctx.globalAlpha=1;
+  });
+
+  // Intersection points
+  if (gR.pairData) {
+    gR.pairData.forEach((pd,pi)=>{
+      const best = gR.bestPerPair[pi];
+      pd.pts.forEach(p=>{
+        const isValid = best && Math.hypot(p.x-best.x,p.y-best.y)<1e-6;
+        if (isValid) {
+          ctx.fillStyle='#1e3a5f'; ctx.strokeStyle='rgba(180,83,9,0.85)'; ctx.lineWidth=2;
+          ctx.beginPath(); ctx.arc(tx(p.x),ty(p.y),6,0,Math.PI*2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle='rgba(30,58,95,0.75)'; ctx.font='bold 10px JetBrains Mono,monospace'; ctx.textAlign='left';
+          ctx.fillText(`ε=${p.residual.toFixed(3)}`, tx(p.x)+8, ty(p.y)+3);
+        } else {
+          ctx.fillStyle='rgba(148,163,184,0.45)'; ctx.strokeStyle='rgba(148,163,184,0.3)'; ctx.lineWidth=1;
+          ctx.beginPath(); ctx.arc(tx(p.x),ty(p.y),4,0,Math.PI*2); ctx.fill(); ctx.stroke();
+        }
+      });
+    });
+  }
+
+  // Solution point P
+  if (gR.solPt && gR.ok) {
+    const spx=tx(gR.solPt.x), spy=ty(gR.solPt.y);
+
+    // Arrow
+    const dx=spx-tx(0), dy=spy-ty(0), len=Math.hypot(dx,dy);
+    const ux=dx/len, uy=dy/len;
+    ctx.strokeStyle=C.corr; ctx.lineWidth=2.5;
+    ctx.beginPath(); ctx.moveTo(tx(0),ty(0)); ctx.lineTo(spx,spy); ctx.stroke();
+    const head=10;
+    ctx.fillStyle=C.corr;
+    ctx.beginPath();
+    ctx.moveTo(spx,spy);
+    ctx.lineTo(spx-head*(ux+uy*0.4),spy-head*(uy-ux*0.4));
+    ctx.lineTo(spx-head*(ux-uy*0.4),spy-head*(uy+ux*0.4));
+    ctx.closePath(); ctx.fill();
+
+    // Disc
+    ctx.globalAlpha=0.9;
+    ctx.fillStyle=C.corrFill; ctx.strokeStyle=C.corr; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.arc(spx,spy,9,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle=C.corr;
+    ctx.beginPath(); ctx.arc(spx,spy,3.5,0,Math.PI*2); ctx.fill();
+    ctx.globalAlpha=1;
+
+    // Angle arc
+    const θrad=Math.atan2(gR.solPt.y,gR.solPt.x);
+    const arcR=A0*scl*0.28;
+    ctx.strokeStyle=C.corr; ctx.lineWidth=1.3; ctx.setLineDash([3,3]);
+    ctx.beginPath();
+    if(θrad>=0) ctx.arc(tx(0),ty(0),arcR,0,-θrad,true);
+    else ctx.arc(tx(0),ty(0),arcR,0,-θrad,false);
+    ctx.stroke(); ctx.setLineDash([]);
+
+    const midA=θrad/2;
+    ctx.fillStyle=C.corr; ctx.font='bold 13px Barlow Condensed,sans-serif';
+    ctx.textAlign='center';
+    ctx.fillText(`θ=${fmt(gR.θ_d,1)}°`, tx(arcR*1.5*Math.cos(midA)), ty(arcR*1.5*Math.sin(midA))+4);
+
+    // P label
+    const px=spx+(spx>ox?12:-12);
+    ctx.fillStyle=C.corr; ctx.font='bold 12px Barlow Condensed,sans-serif';
+    ctx.textAlign=spx>ox?'left':'right';
+    ctx.fillText(`P | mₒ=${fmt(gR.mc,3)} g`, px, spy-10);
+    ctx.fillStyle='rgba(146,64,14,0.75)'; ctx.font='bold 10px JetBrains Mono,monospace';
+    ctx.fillText(`T=${fmt(gR.T,4)} mm/s`, px, spy+13);
+  }
+
+  // Origin
+  ctx.fillStyle='#334155'; ctx.strokeStyle='#f4f8ff'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.arc(tx(0),ty(0),5,0,Math.PI*2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle=C.text; ctx.font='bold 11px JetBrains Mono,monospace';
+  ctx.textAlign='left'; ctx.fillText('O', tx(0)+7, ty(0)-5);
+}
+
+function calculateISO108163(vibration, foundation) {
+  const limits = {zoneA: 2.8, zoneB: 7.1, zoneC: 11.2};
+  let zone, status, color;
+  if (vibration <= limits.zoneA) { zone = 'A'; status = 'GOOD'; color = '#0d9488'; }
+  else if (vibration <= limits.zoneB) { zone = 'B'; status = 'ACCEPTABLE'; color = '#0f766e'; }
+  else if (vibration <= limits.zoneC) { zone = 'C'; status = 'UNSATISFACTORY'; color = '#d97706'; }
+  else { zone = 'D'; status = 'UNACCEPTABLE'; color = '#b91c1c'; }
+  return {zone, status, limits, color};
+}
+
+function generateReport() {
+  if (!STATE || !STATE.aRes.ok) {
+    alert('Please compute results first.');
+    return;
+  }
+
+  const {A0, aRes} = STATE;
+  const eqName = document.getElementById('eqName').value || 'Unknown';
+  const rotorMass = parseFloat(document.getElementById('rotorMass').value) || 0;
+  const rotorDiameter = parseFloat(document.getElementById('rotorDiameter').value) || 0;
+  const speed = parseFloat(document.getElementById('speed').value) || 0;
+  const foundation = document.getElementById('foundation').value;
+  const vFinal = parseFloat(document.getElementById('vFinal').value) || 0;
+
+  const iso_before = calculateISO108163(A0, foundation);
+  const iso_after = calculateISO108163(vFinal, foundation);
+
+  const currentDate = new Date().toLocaleDateString('en-US', {
+    year: 'numeric', month: 'long', day: 'numeric'
+  });
+
+  let html = `
+    <div style="font-family: 'Crimson Pro', Georgia, serif; font-size: 13px; line-height: 1.4;">
+      
+      <!-- Equipment -->
+      <div class="report-section">
+        <h2 style="font-family: 'Barlow Condensed', sans-serif; color: #102a4c; font-size: 1.15rem; margin: 0 0 8px 0; padding-bottom: 3px; border-bottom: 2px solid #d97706;">
+          1. EQUIPMENT INFORMATION
+        </h2>
+        <table style="width: 100%; border-collapse: collapse; font-size: 0.88rem;">
+          <tr><td style="padding: 5px; border-bottom: 1px solid #e2e8f0; font-weight: 600; width: 38%;">Equipment:</td><td style="padding: 5px; border-bottom: 1px solid #e2e8f0;">${eqName}</td></tr>
+          <tr><td style="padding: 5px; border-bottom: 1px solid #e2e8f0; font-weight: 600;">Rotor Mass:</td><td style="padding: 5px; border-bottom: 1px solid #e2e8f0;">${rotorMass} kg</td></tr>
+          <tr><td style="padding: 5px; border-bottom: 1px solid #e2e8f0; font-weight: 600;">Rotor Diameter:</td><td style="padding: 5px; border-bottom: 1px solid #e2e8f0;">${rotorDiameter} mm</td></tr>
+          <tr><td style="padding: 5px; border-bottom: 1px solid #e2e8f0; font-weight: 600;">Operating Speed:</td><td style="padding: 5px; border-bottom: 1px solid #e2e8f0;">${speed} rpm</td></tr>
+          <tr><td style="padding: 5px; border-bottom: 1px solid #e2e8f0; font-weight: 600;">Foundation:</td><td style="padding: 5px; border-bottom: 1px solid #e2e8f0;">${foundation}</td></tr>
+          <tr><td style="padding: 5px; font-weight: 600;">Date:</td><td style="padding: 5px;">${currentDate}</td></tr>
+        </table>
+      </div>
+
+      <!-- Vibration -->
+      <div class="report-section">
+        <h2 style="font-family: 'Barlow Condensed', sans-serif; color: #102a4c; font-size: 1.15rem; margin: 0 0 8px 0; padding-bottom: 3px; border-bottom: 2px solid #d97706;">
+          2. VIBRATION DATA
+        </h2>
+        <table style="width: 100%; border-collapse: collapse; font-family: 'JetBrains Mono', monospace; font-size: 0.82rem;">
+          <tr><td style="padding: 5px; font-weight: 600; width: 50%;">Initial (A₀):</td><td style="padding: 5px;">${fmt(A0, 3)} mm/s RMS</td></tr>
+        </table>
+      </div>
+
+      <!-- Calculation -->
+      <div class="report-section">
+        <h2 style="font-family: 'Barlow Condensed', sans-serif; color: #102a4c; font-size: 1.15rem; margin: 0 0 8px 0; padding-bottom: 3px; border-bottom: 2px solid #d97706;">
+          3. CORRECTION PARAMETERS
+        </h2>
+        <table style="width: 100%; border-collapse: collapse; font-family: 'JetBrains Mono', monospace; font-size: 0.82rem;">
+          <tr><td style="padding: 5px; font-weight: 600; width: 50%;">Mass (mₒ):</td><td style="padding: 5px; color: #b91c1c; font-weight: 700;">${fmt(aRes.mc, 4)} g</td></tr>
+          <tr><td style="padding: 5px; font-weight: 600;">Angle (θ):</td><td style="padding: 5px; color: #b91c1c; font-weight: 700;">${fmt(aRes.θ_d, 3)}°</td></tr>
+        </table>
+      </div>
+
+      <!-- After -->
+      <div class="report-section">
+        <h2 style="font-family: 'Barlow Condensed', sans-serif; color: #102a4c; font-size: 1.15rem; margin: 0 0 8px 0; padding-bottom: 3px; border-bottom: 2px solid #d97706;">
+          4. POST-BALANCING
+        </h2>
+        <table style="width: 100%; border-collapse: collapse; font-family: 'JetBrains Mono', monospace; font-size: 0.82rem;">
+          <tr><td style="padding: 5px; font-weight: 600; width: 50%;">Final (A<sub>final</sub>):</td><td style="padding: 5px; color: ${iso_after.color}; font-weight: 700;">${fmt(vFinal, 3)} mm/s RMS</td></tr>
+        </table>
+      </div>
+
+      <!-- ISO -->
+      <div class="report-section">
+        <h2 style="font-family: 'Barlow Condensed', sans-serif; color: #102a4c; font-size: 1.15rem; margin: 0 0 8px 0; padding-bottom: 3px; border-bottom: 2px solid #d97706;">
+          5. ISO 10816-3 ASSESSMENT
+        </h2>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px;">
+          <div style="background: ${iso_before.zone === 'A' ? '#f0fdf4' : iso_before.zone === 'B' ? '#eff6ff' : iso_before.zone === 'C' ? '#fffbeb' : '#fef2f2'}; padding: 8px; border-left: 4px solid ${iso_before.color}; border-radius: 3px;">
+            <div style="font-weight: 600; margin-bottom: 3px; font-size: 0.82rem;">BEFORE</div>
+            <div style="font-size: 1.05rem; color: ${iso_before.color}; font-weight: 700; margin: 3px 0;">Zone ${iso_before.zone}: ${iso_before.status}</div>
+            <div style="font-size: 0.82rem;">${fmt(A0, 2)} mm/s</div>
+          </div>
+          
+          <div style="background: ${iso_after.zone === 'A' ? '#f0fdf4' : iso_after.zone === 'B' ? '#eff6ff' : iso_after.zone === 'C' ? '#fffbeb' : '#fef2f2'}; padding: 8px; border-left: 4px solid ${iso_after.color}; border-radius: 3px;">
+            <div style="font-weight: 600; margin-bottom: 3px; font-size: 0.82rem;">AFTER</div>
+            <div style="font-size: 1.05rem; color: ${iso_after.color}; font-weight: 700; margin: 3px 0;">Zone ${iso_after.zone}: ${iso_after.status}</div>
+            <div style="font-size: 0.82rem;">${fmt(vFinal, 2)} mm/s</div>
+          </div>
+        </div>
+
+        <div style="margin-top: 8px; padding: 7px; background: #fafcff; border: 1px solid #cbd5e1; border-radius: 3px; font-size: 0.80rem;">
+          <strong>Limits (${foundation}):</strong> A ≤ ${iso_before.limits.zoneA} | B ≤ ${iso_before.limits.zoneB} | C ≤ ${iso_before.limits.zoneC} | D > ${iso_before.limits.zoneC} mm/s
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div style="margin-top: 20px; padding-top: 10px; border-top: 2px solid #cbd5e1; font-size: 0.75rem; color: #64748b; text-align: center; line-height: 1.5;">
+        <div><strong>Four-Run Phase-Free Rotor Balancing Tool v1.0</strong></div>
+        <div>ISO 10816-3 (Vibration Severity)</div>
+        <div style="margin-top: 5px;">Report generated: ${currentDate}</div>
+        <div style="margin-top: 6px; font-size: 0.72rem;">
+          Copyright © Dr. BUI Minh-Hien  |  University of Science and Technology — The University of Danang, Vietnam  |  All rights reserved.
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('reportContent').innerHTML = html;
+  document.getElementById('reportModal').classList.add('active');
+}
+
+function closeReport() {
+  document.getElementById('reportModal').classList.remove('active');
+}
+
+document.getElementById('reportModal').addEventListener('click', function(e) {
+  if (e.target === this) closeReport();
+});
+
+document.getElementById('cvs').addEventListener('mousemove',function(e){
+  if(!STATE)return;
+  const {A0,A1,A2,A3}=STATE;
+  const r=this.getBoundingClientRect();
+  const W=r.width,H=r.height;
+  const maxW=Math.max(A0,A1,A2,A3)*1.22+A0*0.3;
+  const scl=Math.min(W,H)/2/maxW*0.78;
+  const mx=(e.clientX-r.left-W/2)/scl;
+  const my=-(e.clientY-r.top-H/2)/scl;
+  const tip=document.getElementById('cvs-tooltip');
+  tip.style.display='block';
+  tip.style.left=(e.clientX-r.left+11)+'px';
+  tip.style.top=(e.clientY-r.top-22)+'px';
+  tip.textContent=`r=${Math.hypot(mx,my).toFixed(4)} mm/s | θ=${mod360(Math.atan2(my,mx)*R2D).toFixed(2)}°`;
+});
+document.getElementById('cvs').addEventListener('mouseleave',()=>{
+  document.getElementById('cvs-tooltip').style.display='none';
+});
+
+let rsTimer;
+window.addEventListener('resize',()=>{
+  clearTimeout(rsTimer);
+  rsTimer=setTimeout(()=>{ if(STATE) drawDiagram(STATE.gRes); },80);
+});
+
+window.addEventListener('load',()=>setTimeout(compute,200));
+</script>
+</body>
+</html>
